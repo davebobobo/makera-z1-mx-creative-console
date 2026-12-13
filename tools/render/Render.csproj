@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LogiPluginApi" Version="6.*" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="2.88.8" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="7.3.0.2" />
+    <Compile Include="../../src/Helpers/KeyImage.cs" />
+    <Compile Include="../../src/Helpers/KeyArt.cs" />
+    <Compile Include="../../src/Helpers/Icons.cs" />
+    <Compile Include="../../src/Helpers/PluginLog.cs" />
+  </ItemGroup>
+</Project>

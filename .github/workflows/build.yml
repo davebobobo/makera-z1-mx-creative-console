@@ -1,0 +1,55 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write   # attach the plugin package to releases
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Machine simulator (makera-z1-pendant, pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: jimmyvegas29/makera-z1-pendant
+          ref: 6c5d8461e1dc39a65c89b311cfacde42c3b8c420
+          path: sim
+
+      - name: Build plugin
+        run: dotnet build src -c Release -p:Z1NoLink=true
+
+      - name: Tests against the simulator
+        run: |
+          python3 sim/python/z1sim.py --port 2223 --no-broadcast > sim.log 2>&1 &
+          sleep 2
+          dotnet run --project tests -c Release -- 2223
+
+      - name: Package
+        run: |
+          dotnet tool install --global LogiPluginTool
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          version=$(awk '/^version:/ {print $2}' src/package/metadata/LoupedeckPackage.yaml)
+          logiplugintool pack bin/Release "Z1Jog_${version//./_}.lplug4"
+          logiplugintool verify Z1Jog_*.lplug4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Z1Jog-plugin
+          path: "*.lplug4"
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "*.lplug4"
